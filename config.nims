@@ -11,17 +11,29 @@ if dirExists(libsRoot):
     if kind == pcDir and dirExists(path / "src"):
       switch("path", path / "src")
 
-proc addDependencyPath(envName, siblingName: string) =
-  let root = block:
-    let configured = getEnv(envName)
-    if configured.len > 0: configured
-    else: ".." / siblingName
-  if dirExists(root / "src"):
-    switch("path", root / "src")
+proc addDependencyPath(envName, siblingName, marker: string) =
+  ## Puts a dependency's ``src`` directory on the Nim path: the sibling
+  ## checkout ``../<siblingName>/src`` when it holds ``marker``, else
+  ## ``$<envName>``. The variable names the ``src`` directory itself, as
+  ## reprobuild's dev shell sets it (``CLI_SPEC_SRC=<nim-cli-spec>/src``) and
+  ## reprobuild's own config.nims reads it, sibling first. A candidate without
+  ## the marker adds nothing.
+  let sibling = ".." / siblingName / "src"
+  if fileExists(sibling / marker):
+    switch("path", sibling)
+    return
+  let configured = getEnv(envName)
+  if configured.len > 0 and fileExists(configured / marker):
+    switch("path", configured)
 
-addDependencyPath("SHM_QUEUE_SRC", "nim-shm-queue")
-addDependencyPath("SHM_GSET_SRC", "nim-shm-gset")
-addDependencyPath("STACKABLE_HOOKS_SRC", "nim-stackable-hooks")
+addDependencyPath("SHM_QUEUE_SRC", "nim-shm-queue", "shm_queue.nim")
+addDependencyPath("SHM_GSET_SRC", "nim-shm-gset", "shm_gset.nim")
+addDependencyPath("STACKABLE_HOOKS_SRC", "nim-stackable-hooks",
+  "stackable_hooks.nim")
+# Reprobuild's full DSL imports the ``clispec`` package (nim-cli-spec) for the
+# ``cli:`` descriptions of executables, so a test that evaluates recipes in
+# process needs it on the path too.
+addDependencyPath("CLI_SPEC_SRC", "nim-cli-spec", "clispec.nim")
 
 let packagesRoot = block:
   let configured = getEnv("REPROBUILD_PACKAGES_ROOT")
