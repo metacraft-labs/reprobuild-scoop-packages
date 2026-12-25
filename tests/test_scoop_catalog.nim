@@ -6,10 +6,10 @@ import repro_dsl_stdlib/packages/bash as bashInterface
 import repro_dsl_stdlib/packages/cmake as cmakeInterface
 import repro_dsl_stdlib/packages/just as justInterface
 import repro_dsl_stdlib/packages/jq as jqInterface
-import repro_dsl_stdlib/packages/shfmt as shfmtInterface
 import repro_dsl_stdlib/packages/taplo as taploInterface
-import repro_dsl_stdlib/packages/prek as prekInterface
 import packages/interfaces/busybox/repro as busyboxInterface
+import packages/interfaces/prek/repro as prekInterface
+import packages/interfaces/shfmt/repro as shfmtInterface
 import packages/interfaces/llvm/repro as llvmInterface
 
 import ../repro as catalog
